@@ -27,51 +27,20 @@ def env(key, default=None):
     return os.getenv(key, default)
 
 
-def env_bool(key, default=False):
-    value = os.getenv(key)
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
+DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
 
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
+    if host.strip()
+]
 
-def env_list(key, default=None):
-    value = os.getenv(key)
-    if not value:
-        return default or []
-    return [item.strip() for item in value.split(",") if item.strip()]
-
-
-def env_first(*keys, default=None):
-    for key in keys:
-        value = os.getenv(key)
-        if value not in (None, ""):
-            return value
-    return default
-
-
-def env_bool_first(keys, default=False):
-    for key in keys:
-        if os.getenv(key) is not None:
-            return env_bool(key, default)
-    return default
-
-
-def env_list_first(keys, default=None):
-    for key in keys:
-        if os.getenv(key):
-            return env_list(key, default)
-    return default or []
-
-
-SECRET_KEY = env_first("SECRET_KEY", "DJANGO_SECRET_KEY", default="django-local-dev-secret-key")
-DEBUG = env_bool_first(("DEBUG", "DJANGO_DEBUG"), True)
-
-ALLOWED_HOSTS = env_list_first(
-    ("ALLOWED_HOSTS", "DJANGO_ALLOWED_HOSTS"),
-    ["127.0.0.1", "localhost", "testserver"],
-)
-
-CSRF_TRUSTED_ORIGINS = env_list_first(("CSRF_TRUSTED_ORIGINS", "DJANGO_CSRF_TRUSTED_ORIGINS"), [])
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 
 INSTALLED_APPS = [
@@ -124,11 +93,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": env_first("MYSQLDATABASE", "DB_NAME", default="dentalsoft_db"),
-        "USER": env_first("MYSQLUSER", "DB_USER", default="root"),
-        "PASSWORD": env_first("MYSQLPASSWORD", "DB_PASSWORD", default=""),
-        "HOST": env_first("MYSQLHOST", "DB_HOST", default="127.0.0.1"),
-        "PORT": env_first("MYSQLPORT", "DB_PORT", default="3306"),
+        "NAME": os.getenv("MYSQLDATABASE", "railway"),
+        "USER": os.getenv("MYSQLUSER", "root"),
+        "PASSWORD": os.getenv("MYSQLPASSWORD", ""),
+        "HOST": os.getenv("MYSQLHOST", "127.0.0.1"),
+        "PORT": os.getenv("MYSQLPORT", "3306"),
         "OPTIONS": {
             "charset": "utf8mb4",
         },
@@ -183,7 +152,7 @@ SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-USE_X_FORWARDED_HOST = env_bool("DJANGO_USE_X_FORWARDED_HOST", True)
+USE_X_FORWARDED_HOST = True
 
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
@@ -192,11 +161,11 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
 
-SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", not DEBUG)
+SECURE_SSL_REDIRECT = os.getenv("DJANGO_SECURE_SSL_REDIRECT", str(not DEBUG)).strip().lower() in {"1", "true", "yes", "on"}
 SECURE_HSTS_SECONDS = int(env("DJANGO_SECURE_HSTS_SECONDS", "0" if DEBUG else "31536000"))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", not DEBUG)
-SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", False)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", str(not DEBUG)).strip().lower() in {"1", "true", "yes", "on"}
+SECURE_HSTS_PRELOAD = os.getenv("DJANGO_SECURE_HSTS_PRELOAD", "False").strip().lower() in {"1", "true", "yes", "on"}
 
 
-if not DEBUG and SECRET_KEY == "django-local-dev-secret-key":
-    raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=False.")
+if not DEBUG and SECRET_KEY == "dev-secret-key":
+    raise RuntimeError("SECRET_KEY must be set when DEBUG=False.")
