@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Caisse légère{% endblock %}
+{% block content %}
+
+<div class="page-title">Caisse légère</div>
+<div class="page-subtitle">Consultation des factures et du reste à payer pour le traitement administratif.</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'appointment_list' %}">Rendez-vous</a>
+    <a class="btn-outline-main" href="{% url 'patient_list' %}">Patients</a>
+</div>
+
+<div class="content-stack">
+    <div class="panel-card p-4">
+        <div class="section-title">Factures</div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Payé</th>
+                        <th>Reste</th>
+                        <th>Statut</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in invoices %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.date_facture|date:"d/m/Y" }}</td>
+                        <td>{{ item.total_facture|default:"-" }}</td>
+                        <td>{{ item.total_paye|default:"-" }}</td>
+                        <td>{{ item.reste|default:"-" }}</td>
+                        <td>{{ item.statut|default:"-" }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-main" href="{% url 'secretary_finance_payment' item.id %}">Saisir paiement</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">Aucune facture disponible en base pour le moment.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card p-4">
+        <div class="section-title">Situation financière par dossier</div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Dossier</th>
+                        <th>Total actes</th>
+                        <th>Total payé</th>
+                        <th>Crédit</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in situations %}
+                    <tr>
+                        <td>#{{ item.dossier_id }}</td>
+                        <td>{{ item.total_des_actes|default:"-" }}</td>
+                        <td>{{ item.total_paye|default:"-" }}</td>
+                        <td>{{ item.credit|default:"-" }}</td>
+                        <td>{{ item.statut|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">Aucune situation financière disponible en base.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

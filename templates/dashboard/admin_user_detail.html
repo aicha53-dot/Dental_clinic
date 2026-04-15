@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Détail utilisateur{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Détail utilisateur</h1>
+        <p class="page-subtitle">Vue complète du compte, de son rôle, de son état et de son activité récente.</p>
+    </div>
+</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="content-stack">
+    <div class="toolbar-card">
+        <div class="toolbar-row">
+            <div class="toolbar-group">
+                <a class="btn-main" href="{% url 'admin_user_edit' managed_user.id %}">
+                    <i class="bi bi-pencil-square"></i>
+                    <span>Modifier l'utilisateur</span>
+                </a>
+                <a class="btn-outline-main" href="{% url 'admin_users' %}">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Retour à la liste</span>
+                </a>
+            </div>
+            <div class="toolbar-group">
+                <form method="post" action="{% url 'admin_user_toggle_active' managed_user.id %}">
+                    {% csrf_token %}
+                    <button class="btn-outline-main" type="submit">
+                        <i class="bi bi-power"></i>
+                        <span>{% if managed_user.actif == 1 %}Désactiver{% else %}Activer{% endif %}</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="split-panels">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Informations générales</h2>
+                    <div class="panel-subtitle">Coordonnées, état du compte et informations d'identification.</div>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div>
+                    <div class="stat-label">Nom complet</div>
+                    <div>{{ managed_user.prenom }} {{ managed_user.nom }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Login</div>
+                    <div>{{ managed_user.login }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Email</div>
+                    <div>{{ managed_user.email }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Téléphone</div>
+                    <div>{{ managed_user.tel|default:"-" }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Rôle</div>
+                    <div>{{ managed_user.role.libelle|default:"-" }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Statut</div>
+                    <div>
+                        {% if managed_user.actif == 1 %}
+                        <span class="badge-soft badge-success">Actif</span>
+                        {% else %}
+                        <span class="badge-soft badge-danger">Inactif</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <div class="stat-label">CIN</div>
+                    <div>{{ managed_user.cin|default:"-" }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Sexe</div>
+                    <div>{{ managed_user.sexe|default:"-" }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Dernière connexion</div>
+                    <div>{{ managed_user.last_login|date:"d/m/Y H:i"|default:"-" }}</div>
+                </div>
+                <div style="grid-column:1/-1;">
+                    <div class="stat-label">Adresse</div>
+                    <div>{{ managed_user.adresse|default:"-" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Réinitialiser le mot de passe</h2>
+                    <div class="panel-subtitle">Action sécurisée pour remettre à zéro les accès du compte.</div>
+                </div>
+            </div>
+            <form method="post" action="{% url 'admin_user_reset_password' managed_user.id %}" class="form-grid">
+                {% csrf_token %}
+                <div style="grid-column:1/-1;">
+                    <label for="{{ password_form.new_password.id_for_label }}">Nouveau mot de passe</label>
+                    {{ password_form.new_password }}
+                    {% if password_form.new_password.errors %}
+                    <div class="form-help">{{ password_form.new_password.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <button class="btn-main" type="submit">
+                        <i class="bi bi-key"></i>
+                        <span>Réinitialiser</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="split-panels">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Logs utilisateur</h2>
+                    <div class="panel-subtitle">Historique des actions rattachées à ce compte.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in user_logs %}
+                <div class="data-item">
+                    <strong>{{ item.action|default:"Action" }}</strong>
+                    <div class="small-note">{{ item.entite_attribue|default:"-" }} • {{ item.date_log|date:"d/m/Y H:i"|default:"-" }}</div>
+                    <div>{{ item.description|default:"-" }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucun log disponible pour cet utilisateur.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Notifications</h2>
+                    <div class="panel-subtitle">Messages et alertes associés à l'utilisateur.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in user_notifications %}
+                <div class="data-item">
+                    <strong>{{ item.titre|default:"Notification" }}</strong>
+                    <div class="small-note">{{ item.priorite|default:"Normale" }} • {{ item.date_notification|date:"d/m/Y H:i"|default:"-" }}</div>
+                    <div>{{ item.message }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucune notification disponible.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

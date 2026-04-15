@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Agenda{% endblock %}
+{% block content %}
+
+<style>
+    .schedule-nav{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:18px;
+        margin-bottom:22px;
+    }
+
+    .schedule-header-actions{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        flex-wrap:wrap;
+    }
+
+    .schedule-date-chip{
+        min-height:48px;
+        padding:0 18px;
+        border-radius:15px;
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:rgba(255,253,249,.88);
+        border:1px solid rgba(216,197,160,.84);
+        box-shadow:var(--shadow-md);
+        font-weight:700;
+        color:var(--navy-900);
+    }
+
+    .schedule-nav-btn{
+        width:48px;
+        height:48px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:15px;
+        background:rgba(255,253,249,.88);
+        border:1px solid rgba(216,197,160,.84);
+        box-shadow:var(--shadow-md);
+        color:var(--navy-900);
+        text-decoration:none;
+        font-size:1.2rem;
+        font-weight:800;
+    }
+
+    .schedule-grid-wrap{
+        padding:0;
+        overflow:hidden;
+    }
+
+    .schedule-table{
+        width:100%;
+        border-collapse:separate;
+        border-spacing:0;
+        table-layout:fixed;
+    }
+
+    .schedule-table thead th{
+        padding:18px 16px;
+        background:rgba(251,246,237,.95);
+        border-bottom:1px solid rgba(216,197,160,.55);
+        border-right:1px solid rgba(231,220,199,.85);
+        color:var(--navy-900);
+        font-size:1rem;
+        font-weight:700;
+        text-transform:none;
+        letter-spacing:0;
+    }
+
+    .schedule-table thead th:first-child{
+        width:100px;
+        color:var(--muted);
+        font-size:.92rem;
+    }
+
+    .schedule-table thead th:last-child,
+    .schedule-table tbody td:last-child{
+        border-right:none;
+    }
+
+    .schedule-table tbody th{
+        padding:0 14px;
+        vertical-align:top;
+        color:#7e889a;
+        font-weight:700;
+        border-right:1px solid rgba(231,220,199,.85);
+        border-bottom:1px solid rgba(231,220,199,.85);
+        background:rgba(255,252,246,.72);
+    }
+
+    .schedule-table tbody td{
+        height:74px;
+        padding:10px;
+        vertical-align:top;
+        background:rgba(255,255,255,.36);
+        border-right:1px solid rgba(231,220,199,.85);
+        border-bottom:1px solid rgba(231,220,199,.85);
+    }
+
+    .schedule-empty-cell{
+        width:100%;
+        height:100%;
+        border-radius:16px;
+    }
+
+    .schedule-event{
+        width:100%;
+        min-height:100%;
+        border-radius:16px;
+        padding:14px 14px 12px;
+        color:#fffefb;
+        box-shadow:0 14px 24px rgba(17,27,45,.12);
+        display:flex;
+        flex-direction:column;
+        gap:4px;
+    }
+
+    .schedule-event strong{
+        font-size:1.02rem;
+        line-height:1.2;
+    }
+
+    .schedule-event span{
+        font-size:.95rem;
+        opacity:.95;
+    }
+
+    .schedule-gold{background:#d2b163;}
+    .schedule-blue{background:#467fe2;}
+    .schedule-green{background:#1fb987;}
+
+    .doctor-chip{
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+    }
+
+    .doctor-dot{
+        width:15px;
+        height:15px;
+        border-radius:50%;
+        display:inline-block;
+    }
+
+    .dot-gold{background:#d2b163;}
+    .dot-blue{background:#467fe2;}
+    .dot-green{background:#1fb987;}
+    .dot-ivory{background:#d8c8ad;}
+
+    @media (max-width: 900px){
+        .schedule-nav{flex-direction:column;align-items:flex-start}
+        .schedule-grid-wrap{overflow:auto}
+        .schedule-table{min-width:860px}
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Agenda</h1>
+        <p class="page-subtitle">Planning des rendez-vous</p>
+    </div>
+</div>
+
+<div class="schedule-nav">
+    <div class="page-actions" style="margin-bottom:0;">
+        <a class="btn-outline-main" href="{% url 'appointment_list' %}">
+            <i class="bi bi-calendar2-check"></i>
+            <span>Rendez-vous</span>
+        </a>
+        <a class="btn-outline-main" href="{% url 'patient_list' %}">
+            <i class="bi bi-people"></i>
+            <span>Patients</span>
+        </a>
+        <a class="btn-outline-main" href="{% url 'secretary_waiting_list' %}">
+            <i class="bi bi-hourglass-split"></i>
+            <span>Liste d'attente</span>
+        </a>
+    </div>
+
+    <div class="schedule-header-actions">
+        <div class="schedule-date-chip">
+            <i class="bi bi-calendar3"></i>
+            <span>{{ selected_date|date:"l d F Y" }}</span>
+        </div>
+        <a class="schedule-nav-btn" href="{% url 'secretary_agenda' %}?date={{ previous_date|date:'Y-m-d' }}">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        <a class="btn-main" href="{% url 'secretary_agenda' %}">
+            <span>Aujourd'hui</span>
+        </a>
+        <a class="schedule-nav-btn" href="{% url 'secretary_agenda' %}?date={{ next_date|date:'Y-m-d' }}">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+</div>
+
+<div class="panel-card schedule-grid-wrap">
+    <div class="table-responsive">
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    {% for medecin in medecins %}
+                    <th>
+                        <span class="doctor-chip">
+                            <span class="doctor-dot {{ medecin.dot_class }}"></span>
+                            <span>{{ medecin.label }}</span>
+                        </span>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in grid_rows %}
+                <tr>
+                    <th>{{ row.time|time:"H:i" }}</th>
+                    {% for cell in row.cells %}
+                    <td {% if cell.event %}rowspan="{{ cell.event.rowspan }}"{% endif %}>
+                        {% if cell.event %}
+                        <div class="{{ cell.event.css_class }}">
+                            <strong>{{ cell.event.patient }}</strong>
+                            <span>{{ cell.event.motif }}</span>
+                        </div>
+                        {% else %}
+                        <div class="schedule-empty-cell"></div>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{{ medecins|length|add:1 }}">
+                        <div class="empty-state" style="margin:18px;">Aucun planning disponible pour cette date.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Supervision{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Supervision système</h1>
+        <p class="page-subtitle">Vue directionnelle de l'activité récente, des utilisateurs, des logs et des indicateurs financiers globaux.</p>
+    </div>
+</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="content-stack">
+    <div class="metric-grid">
+        <div class="panel-card metric-box">
+            <div class="stat-label">Utilisateurs actifs</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ active_users_count }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Admins</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ admin_role_counts.admin }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Revenus</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ finance.revenus }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Charges</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ finance.charges }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Factures</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ finance.factures }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Restes à payer</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ finance.restes }}</div>
+        </div>
+    </div>
+
+    <div class="split-panels">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Utilisateurs récents</h2>
+                    <div class="panel-subtitle">Comptes les plus visibles dans l'activité du système.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in recent_users %}
+                <div class="data-item">
+                    <strong>{{ item.prenom }} {{ item.nom }}</strong>
+                    <div class="small-note">{{ item.role.libelle|default:"-" }}</div>
+                    <div class="small-note">Dernière connexion : {{ item.last_login|date:"d/m/Y H:i"|default:"-" }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucun utilisateur à afficher.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Logs récents</h2>
+                    <div class="panel-subtitle">Traçabilité des actions critiques et métier.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in recent_logs %}
+                <div class="data-item">
+                    <strong>{{ item.action|default:"Action" }}</strong>
+                    <div class="small-note">{{ item.utilisateur.login|default:"SYSTEM" }} • {{ item.date_log|date:"d/m/Y H:i"|default:"-" }}</div>
+                    <div>{{ item.description|default:"-" }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucun log enregistré pour le moment.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Notifications & statistiques</h2>
+                    <div class="panel-subtitle">Alerte opérationnelle et indicateurs calculés.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in recent_notifications %}
+                <div class="data-item">
+                    <strong>{{ item.titre|default:"Notification" }}</strong>
+                    <div class="small-note">{{ item.priorite|default:"Normale" }} • {{ item.date_notification|date:"d/m/Y H:i"|default:"-" }}</div>
+                    <div>{{ item.message }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucune notification pour l'instant.</div>
+                {% endfor %}
+
+                {% for item in statistiques %}
+                <div class="data-item">
+                    <strong>{{ item.nom|default:"Statistique" }}</strong>
+                    <div class="small-note">{{ item.categorie|default:"-" }} • {{ item.date_calcul|date:"d/m/Y"|default:"-" }}</div>
+                    <div>{{ item.chiffre|default:"-" }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucune statistique calculée en base.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+<div class="page-actions">
+    <a class="btn-outline-main {% if request.resolver_match.url_name == 'admin_users' or request.resolver_match.url_name == 'admin_user_create' or request.resolver_match.url_name == 'admin_user_detail' or request.resolver_match.url_name == 'admin_user_edit' or request.resolver_match.url_name == 'admin_user_reset_password' %}is-active{% endif %}" href="{% url 'admin_users' %}">
+        <i class="bi bi-people"></i>
+        <span>Utilisateurs</span>
+    </a>
+    <a class="btn-outline-main {% if request.resolver_match.url_name == 'admin_roles' or request.resolver_match.url_name == 'admin_role_edit' %}is-active{% endif %}" href="{% url 'admin_roles' %}">
+        <i class="bi bi-shield-check"></i>
+        <span>Rôles</span>
+    </a>
+    <a class="btn-outline-main {% if request.resolver_match.url_name == 'admin_referentials' or request.resolver_match.url_name == 'admin_acte_create' or request.resolver_match.url_name == 'admin_acte_edit' or request.resolver_match.url_name == 'admin_medicament_create' or request.resolver_match.url_name == 'admin_medicament_edit' %}is-active{% endif %}" href="{% url 'admin_referentials' %}">
+        <i class="bi bi-collection"></i>
+        <span>Référentiels</span>
+    </a>
+    <a class="btn-outline-main {% if request.resolver_match.url_name == 'admin_cabinet' %}is-active{% endif %}" href="{% url 'admin_cabinet' %}">
+        <i class="bi bi-buildings"></i>
+        <span>Cabinet</span>
+    </a>
+    <a class="btn-outline-main {% if request.resolver_match.url_name == 'admin_supervision' %}is-active{% endif %}" href="{% url 'admin_supervision' %}">
+        <i class="bi bi-activity"></i>
+        <span>Supervision</span>
+    </a>
+</div>

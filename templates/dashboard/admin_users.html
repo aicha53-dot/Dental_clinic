@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Gestion utilisateurs{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Gestion des utilisateurs</h1>
+        <p class="page-subtitle">Administration des comptes, rôles, activation et contrôle d'accès depuis la table réelle <strong>utilisateur</strong>.</p>
+    </div>
+    <div>
+        <a class="btn-main" href="{% url 'admin_user_create' %}">
+            <i class="bi bi-plus-lg"></i>
+            <span>Créer un utilisateur</span>
+        </a>
+    </div>
+</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="content-stack">
+    <div class="metric-grid">
+        <div class="panel-card metric-box">
+            <div class="stat-label">Utilisateurs actifs</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ active_users_count }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Utilisateurs inactifs</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ inactive_users_count }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Médecins</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ admin_role_counts.doctor }}</div>
+        </div>
+        <div class="panel-card metric-box">
+            <div class="stat-label">Secrétaires</div>
+            <div class="stat-value" style="font-size:1.8rem;">{{ admin_role_counts.secretary }}</div>
+        </div>
+    </div>
+
+    <div class="toolbar-card">
+        <div class="toolbar-row">
+            <form method="get" class="toolbar-group">
+                <input type="text" name="q" value="{{ query }}" placeholder="Rechercher un utilisateur...">
+                <select name="role">
+                    <option value="">Tous les rôles</option>
+                    {% for role in roles %}
+                    <option value="{{ role.libelle }}" {% if role_filter == role.libelle %}selected{% endif %}>{{ role.libelle }}</option>
+                    {% endfor %}
+                </select>
+                <select name="status">
+                    <option value="">Tous les statuts</option>
+                    <option value="active" {% if status_filter == "active" %}selected{% endif %}>Actifs</option>
+                    <option value="inactive" {% if status_filter == "inactive" %}selected{% endif %}>Inactifs</option>
+                </select>
+                <button class="btn-outline-main" type="submit">
+                    <i class="bi bi-funnel"></i>
+                    <span>Filtrer</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Annuaire des comptes</h2>
+                <div class="panel-subtitle">Vue centralisée des utilisateurs actifs et des accès applicatifs.</div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom complet</th>
+                        <th>Login</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td><strong>{{ user.prenom }} {{ user.nom }}</strong></td>
+                        <td>{{ user.login }}</td>
+                        <td>{{ user.email }}</td>
+                        <td><span class="badge-soft">{{ user.role.libelle|default:"-" }}</span></td>
+                        <td>
+                            {% if user.actif == 1 %}
+                            <span class="badge-soft badge-success">Actif</span>
+                            {% else %}
+                            <span class="badge-soft badge-danger">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="toolbar-group justify-content-end">
+                                <a class="btn-outline-main" href="{% url 'admin_user_detail' user.id %}">
+                                    <i class="bi bi-eye"></i>
+                                    <span>Détail</span>
+                                </a>
+                                <a class="btn-main" href="{% url 'admin_user_edit' user.id %}">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Modifier</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">Aucun utilisateur trouvé avec les filtres actuels.</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

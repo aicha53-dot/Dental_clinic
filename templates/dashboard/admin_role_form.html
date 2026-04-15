@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Modifier un rôle{% endblock %}
+{% block content %}
+
+<div class="page-title">Modifier le rôle {{ role_obj.libelle }}</div>
+<div class="page-subtitle">Ajuster les privilèges d’accès sans casser la structure existante.</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <div {% if field.name == "privileges" %}style="grid-column:1/-1;"{% endif %}>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="form-help">{{ field.errors|join:", " }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="toolbar-group" style="grid-column:1/-1;">
+            <button class="btn btn-main" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-main" href="{% url 'admin_roles' %}">Annuler</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

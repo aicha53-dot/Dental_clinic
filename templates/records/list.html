@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dossiers médicaux{% endblock %}
+{% block content %}
+
+<div class="page-title">Dossiers médicaux</div>
+<div class="page-subtitle">Pilotage médecin des dossiers, consultations, documents et certificats depuis les tables métier réelles.</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'patient_list' %}">Voir les patients</a>
+    <a class="btn-outline-main" href="{% url 'appointment_list' %}">Voir les rendez-vous</a>
+    <a class="btn-outline-main" href="{% url 'consultation_list' %}">Voir les consultations</a>
+    <a class="btn-outline-main" href="{% url 'prescription_list' %}">Voir les prescriptions</a>
+    <a class="btn-outline-main" href="{% url 'certificat_list' %}">Voir les certificats</a>
+</div>
+
+<div class="panel-card p-4">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Dossier</th>
+                    <th>Dernière consultation</th>
+                    <th>Antécédents</th>
+                    <th>Certificats</th>
+                    <th>Documents</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in record_rows %}
+                <tr>
+                    <td>{{ row.record.patient.prenom }} {{ row.record.patient.nom }}</td>
+                    <td>#{{ row.record.id }}</td>
+                    <td>
+                        {% if row.latest_consultation %}
+                        {{ row.latest_consultation.date_consultation|date:"d/m/Y H:i" }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>{{ row.antecedents_count }}</td>
+                    <td>{{ row.certificats_count }}</td>
+                    <td>{{ row.documents_count }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-main" href="{% url 'patient_detail' row.record.patient.id %}">Ouvrir le dossier patient</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">Aucun dossier médical trouvé.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

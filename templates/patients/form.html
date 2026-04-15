@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+
+<div class="page-title">{{ title }}</div>
+<div class="page-subtitle">Création et mise à jour des informations administratives patient depuis la base réelle.</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'patient_list' %}">Retour à la liste</a>
+    <a class="btn-outline-main" href="{% url 'appointment_list' %}">Voir les rendez-vous</a>
+</div>
+
+<div class="form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <div {% if field.name == "adresse" %}style="grid-column:1/-1;"{% endif %}>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="form-help">{{ field.errors|join:", " }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="toolbar-group" style="grid-column:1/-1;">
+            <button class="btn btn-main" type="submit">Enregistrer</button>
+            {% if patient %}
+            <a class="btn btn-outline-main" href="{% url 'patient_detail' patient.id %}">Annuler</a>
+            {% else %}
+            <a class="btn btn-outline-main" href="{% url 'patient_list' %}">Annuler</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% endblock %}

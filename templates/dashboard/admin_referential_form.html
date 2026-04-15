@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Référentiel{% endblock %}
+{% block content %}
+
+<div class="page-title">{% if object_name %}Modifier {{ object_name }}{% else %}Ajouter {{ kind_label }}{% endif %}</div>
+<div class="page-subtitle">Formulaire de référentiel branché sur la base métier réelle.</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <div {% if field.name == "description" %}style="grid-column:1/-1;"{% endif %}>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="form-help">{{ field.errors|join:", " }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="toolbar-group" style="grid-column:1/-1;">
+            <button class="btn btn-main" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-main" href="{% url 'admin_referentials' %}">Annuler</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

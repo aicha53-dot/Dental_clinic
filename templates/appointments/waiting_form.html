@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Ajouter à la liste d'attente{% endblock %}
+{% block content %}
+
+<div class="page-title">Ajouter à la liste d'attente</div>
+<div class="page-subtitle">Ajout rapide d'un patient ou d'une demande à traiter dès qu'un créneau se libère.</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'secretary_waiting_list' %}">Retour à la liste</a>
+</div>
+
+<div class="form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="form-help">{{ field.errors|join:", " }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="toolbar-group" style="grid-column:1/-1;">
+            <button class="btn btn-main" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-main" href="{% url 'secretary_waiting_list' %}">Annuler</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ dashboard_title }}</h1>
+        <p class="page-subtitle">
+            Bienvenue dans l'interface {{ request.session.legacy_role_label|default:request.session.legacy_role }} de Dental Center.
+        </p>
+    </div>
+</div>
+
+{% if request.session.legacy_role == "admin" %}
+{% include "dashboard/partials/admin_nav.html" %}
+{% endif %}
+
+<div class="content-stack">
+    <div class="metric-grid">
+        {% for card in stats_cards %}
+        <div class="panel-card stat-card">
+            <div class="stat-label">{{ card.label }}</div>
+            <div class="stat-value">{{ card.value|default:"-" }}</div>
+            {% if card.hint %}
+            <div class="stat-trend">{{ card.hint }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="split-panels">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Rendez-vous récents</h2>
+                    <div class="panel-subtitle">Dernières activités planifiées du cabinet.</div>
+                </div>
+                {% if request.session.legacy_role == "admin" %}
+                <a class="btn-main" href="{% url 'admin_users' %}">
+                    <i class="bi bi-arrow-up-right"></i>
+                    <span>Voir tout</span>
+                </a>
+                {% else %}
+                <a class="btn-main" href="{% url 'appointment_list' %}">
+                    <i class="bi bi-arrow-up-right"></i>
+                    <span>Voir tout</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_appointments %}
+                        <tr>
+                            <td>{% if item.patient %}{{ item.patient.prenom }} {{ item.patient.nom }}{% else %}-{% endif %}</td>
+                            <td>{{ item.date_rdv|date:"d/m/Y" }}</td>
+                            <td>{{ item.heure|time:"H:i"|default:"-" }}</td>
+                            <td><span class="badge-soft badge-info">{{ item.statut|default:"-" }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">Aucun rendez-vous disponible pour le moment.</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if request.session.legacy_role == "admin" %}
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Vue direction</h2>
+                    <div class="panel-subtitle">Pilotage du cabinet, finance et activité système.</div>
+                </div>
+            </div>
+
+            <div class="content-stack">
+                <div class="data-item">
+                    <div class="section-title">Cabinet</div>
+                    {% if cabinet %}
+                    <div><strong>{{ cabinet.nom }}</strong></div>
+                    <div class="small-note">{{ cabinet.adresse|default:"-" }}</div>
+                    <div class="small-note">{{ cabinet.email|default:"-" }}</div>
+                    {% else %}
+                    <div class="small-note">Aucune information cabinet disponible.</div>
+                    {% endif %}
+                </div>
+
+                <div class="data-item">
+                    <div class="section-title">Résumé financier</div>
+                    <div class="small-note">Revenus : {{ financial_summary.revenus }}</div>
+                    <div class="small-note">Charges : {{ financial_summary.charges }}</div>
+                    <div class="small-note">Factures : {{ financial_summary.factures }}</div>
+                    <div class="small-note">Restes : {{ financial_summary.reste }}</div>
+                </div>
+
+                <div class="data-item">
+                    <div class="section-title">Activité récente</div>
+                    <div class="data-list">
+                        {% for log in recent_logs %}
+                        <div>
+                            <strong>{{ log.action|default:"Action" }}</strong>
+                            <div class="small-note">{{ log.date_log|date:"d/m/Y H:i"|default:"-" }}</div>
+                        </div>
+                        {% empty %}
+                        <div class="small-note">Aucun log récent.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if request.session.legacy_role == "secretary" %}
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Suivi secrétariat</h2>
+                    <div class="panel-subtitle">Organisation du jour, file d'attente et suivi administratif.</div>
+                </div>
+            </div>
+
+            <div class="content-stack">
+                <div class="data-item">
+                    <div class="section-title">Rendez-vous à traiter</div>
+                    <div class="data-list">
+                        {% for item in secretary_summary.upcoming_appointments %}
+                        <div>
+                            <strong>{% if item.patient %}{{ item.patient.prenom }} {{ item.patient.nom }}{% else %}Patient non sélectionné{% endif %}</strong>
+                            <div class="small-note">{{ item.date_rdv|date:"d/m/Y" }} • {{ item.heure|time:"H:i"|default:"-" }}</div>
+                            <div>{{ item.motif|default:"-" }}</div>
+                        </div>
+                        {% empty %}
+                        <div class="small-note">Aucun rendez-vous pour aujourd'hui ou demain.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="data-item">
+                    <div class="section-title">Suivi administratif</div>
+                    <div class="data-list">
+                        {% for item in secretary_summary.waiting_entries %}
+                        <div>
+                            <strong>{{ item.nom }}</strong>
+                            <div class="small-note">Ajouté le {{ item.date_creation|date:"d/m/Y H:i"|default:"-" }}</div>
+                        </div>
+                        {% empty %}
+                        <div class="small-note">Aucune entrée en liste d'attente.</div>
+                        {% endfor %}
+                        <div>
+                            <strong>Factures disponibles</strong>
+                            <div class="small-note">{{ secretary_summary.invoices_count }} facture(s) en base</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

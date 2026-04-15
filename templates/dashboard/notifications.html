@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">Consultez les alertes et informations récentes du cabinet.</p>
+    </div>
+</div>
+
+<div class="content-stack">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Historique récent</h2>
+                <div class="panel-subtitle">Les administrateurs voient toutes les notifications. Les autres profils voient leurs notifications personnelles.</div>
+            </div>
+        </div>
+        <div class="data-list">
+            {% for item in notifications %}
+            <div class="data-item">
+                <strong>{{ item.titre|default:"Notification" }}</strong>
+                <div class="small-note">
+                    {{ item.priorite|default:"Normale" }} • {{ item.date_notification|date:"d/m/Y H:i"|default:"-" }}
+                    {% if item.utilisateur %}• {{ item.utilisateur.login }}{% endif %}
+                </div>
+                <div>{{ item.message }}</div>
+            </div>
+            {% empty %}
+            <div class="empty-state">Aucune notification disponible.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

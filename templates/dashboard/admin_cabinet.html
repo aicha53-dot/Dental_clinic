@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Cabinet médical{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Cabinet médical</h1>
+        <p class="page-subtitle">Configuration globale du cabinet : identité, slogan, contacts, visibilité digitale et coordonnées opérationnelles.</p>
+    </div>
+</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="split-panels">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Aperçu institutionnel</h2>
+                <div class="panel-subtitle">Synthèse rapide de la marque Dental Center.</div>
+            </div>
+        </div>
+
+        <div class="data-list">
+            <div class="data-item">
+                <strong>{{ cabinet.nom|default:"Dental Center" }}</strong>
+                <div class="small-note">{{ cabinet.slogan|default:"L'art du sourire" }}</div>
+            </div>
+            <div class="data-item">
+                <div class="stat-label">Adresse</div>
+                <div>{{ cabinet.adresse|default:"-" }}</div>
+            </div>
+            <div class="data-item">
+                <div class="stat-label">Téléphones</div>
+                <div>{{ cabinet.telephone1|default:"-" }}</div>
+                <div>{{ cabinet.telephone2|default:"-" }}</div>
+            </div>
+            <div class="data-item">
+                <div class="stat-label">Contacts web</div>
+                <div>{{ cabinet.email|default:"-" }}</div>
+                <div>{{ cabinet.site_web|default:"-" }}</div>
+                <div>{{ cabinet.instagram|default:"-" }}</div>
+                <div>{{ cabinet.facebook|default:"-" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Modifier les informations</h2>
+                <div class="panel-subtitle">Mise à jour de la fiche cabinet utilisée dans toute l'application.</div>
+            </div>
+        </div>
+
+        <form method="post" class="form-grid">
+            {% csrf_token %}
+            {% for field in form %}
+            <div {% if field.name == "description" %}style="grid-column:1/-1;"{% endif %}>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="form-help">{{ field.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div class="toolbar-group" style="grid-column:1/-1;">
+                <button class="btn-main" type="submit">
+                    <i class="bi bi-floppy"></i>
+                    <span>Enregistrer</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Référentiels{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Référentiels métier</h1>
+        <p class="page-subtitle">Administration des actes, médicaments et vue consolidée des antécédents saisis en production.</p>
+    </div>
+    <div class="toolbar-group">
+        <a class="btn-main" href="{% url 'admin_acte_create' %}">
+            <i class="bi bi-plus-lg"></i>
+            <span>Ajouter un acte</span>
+        </a>
+        <a class="btn-outline-main" href="{% url 'admin_medicament_create' %}">
+            <i class="bi bi-capsule"></i>
+            <span>Ajouter un médicament</span>
+        </a>
+    </div>
+</div>
+
+{% include "dashboard/partials/admin_nav.html" %}
+
+<div class="content-stack">
+    <div class="toolbar-card">
+        <div class="toolbar-row">
+            <form method="get" class="toolbar-group">
+                <input type="text" name="q" value="{{ query }}" placeholder="Rechercher un acte, un médicament ou un antécédent">
+                <button type="submit" class="btn-outline-main">
+                    <i class="bi bi-search"></i>
+                    <span>Rechercher</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="split-panels">
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Actes médicaux</h2>
+                    <div class="panel-subtitle">Catalogue clinique et tarification de base.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in actes %}
+                <div class="data-item">
+                    <div class="d-flex justify-content-between gap-3 align-items-start">
+                        <div>
+                            <div style="font-weight:800;color:var(--navy-900);">{{ item.libelle }}</div>
+                            <div class="small-note">{{ item.categorie|default:"Sans catégorie" }}</div>
+                            <div class="small-note">{{ item.description|default:"Aucune description"|truncatechars:96 }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge-soft">{{ item.prix_base|default:"-" }} DH</div>
+                            <div class="mt-3">
+                                <a class="btn-outline-main" href="{% url 'admin_acte_edit' item.id %}">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Modifier</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucun acte trouvé.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Médicaments</h2>
+                    <div class="panel-subtitle">Référentiel de prescription et informations laboratoire.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in medicaments %}
+                <div class="data-item">
+                    <div class="d-flex justify-content-between gap-3 align-items-start">
+                        <div>
+                            <div style="font-weight:800;color:var(--navy-900);">{{ item.nom }}</div>
+                            <div class="small-note">{{ item.laboratoire|default:"Laboratoire non renseigné" }}</div>
+                            <div class="small-note">{{ item.type_medicament|default:"Type non renseigné" }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge-soft">{{ item.prix_unitaire|default:"-" }} DH</div>
+                            <div class="mt-3">
+                                <a class="btn-outline-main" href="{% url 'admin_medicament_edit' item.id %}">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Modifier</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucun médicament trouvé.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <h2 class="panel-title">Antécédents saisis</h2>
+                    <div class="panel-subtitle">Vision consolidée des risques et catégories renseignés par patient.</div>
+                </div>
+            </div>
+            <div class="data-list">
+                {% for item in antecedents %}
+                <div class="data-item">
+                    <div style="font-weight:800;color:var(--navy-900);">{{ item.nom|default:"-" }}</div>
+                    <div class="small-note">Catégorie : {{ item.categorie|default:"-" }}</div>
+                    <div class="small-note">Risque : {{ item.niveau_de_risque|default:"-" }}</div>
+                    <div class="small-note">Patient : {{ item.patient.prenom }} {{ item.patient.nom }}</div>
+                </div>
+                {% empty %}
+                <div class="empty-state">Aucun antécédent trouvé.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

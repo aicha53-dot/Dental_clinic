@@ -1,0 +1,41 @@
+from django.urls import path
+
+from .views import (
+    admin_acte_create_view,
+    admin_acte_edit_view,
+    admin_cabinet_view,
+    admin_medicament_create_view,
+    admin_medicament_edit_view,
+    admin_referentials_view,
+    admin_role_edit_view,
+    admin_roles_view,
+    admin_supervision_view,
+    admin_user_create_view,
+    admin_user_detail_view,
+    admin_user_edit_view,
+    admin_user_reset_password_view,
+    admin_user_toggle_active_view,
+    admin_users_view,
+    home,
+    notifications_view,
+)
+
+urlpatterns = [
+    path("", home, name="dashboard_home"),
+    path("notifications/", notifications_view, name="notifications"),
+    path("users/", admin_users_view, name="admin_users"),
+    path("users/add/", admin_user_create_view, name="admin_user_create"),
+    path("users/<int:pk>/", admin_user_detail_view, name="admin_user_detail"),
+    path("users/<int:pk>/edit/", admin_user_edit_view, name="admin_user_edit"),
+    path("users/<int:pk>/toggle-active/", admin_user_toggle_active_view, name="admin_user_toggle_active"),
+    path("users/<int:pk>/reset-password/", admin_user_reset_password_view, name="admin_user_reset_password"),
+    path("roles/", admin_roles_view, name="admin_roles"),
+    path("roles/<int:pk>/edit/", admin_role_edit_view, name="admin_role_edit"),
+    path("referentials/", admin_referentials_view, name="admin_referentials"),
+    path("referentials/actes/add/", admin_acte_create_view, name="admin_acte_create"),
+    path("referentials/actes/<int:pk>/edit/", admin_acte_edit_view, name="admin_acte_edit"),
+    path("referentials/medicaments/add/", admin_medicament_create_view, name="admin_medicament_create"),
+    path("referentials/medicaments/<int:pk>/edit/", admin_medicament_edit_view, name="admin_medicament_edit"),
+    path("cabinet/", admin_cabinet_view, name="admin_cabinet"),
+    path("supervision/", admin_supervision_view, name="admin_supervision"),
+]

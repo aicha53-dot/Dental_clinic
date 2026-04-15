@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Saisie paiement{% endblock %}
+{% block content %}
+
+<div class="page-title">Saisie paiement facture #{{ invoice.id }}</div>
+<div class="page-subtitle">Mise à jour opérationnelle du paiement, du reste et du statut.</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'secretary_finance' %}">Retour à la caisse</a>
+</div>
+
+<div class="form-card">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="form-help">{{ field.errors|join:", " }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="toolbar-group" style="grid-column:1/-1;">
+            <button class="btn btn-main" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-main" href="{% url 'secretary_finance' %}">Annuler</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

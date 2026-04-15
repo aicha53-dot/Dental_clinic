@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+
+<div class="page-title">Liste des patients</div>
+<div class="page-subtitle">Recherche et gestion des fiches patients sur la table réelle <strong>patient</strong>.</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'appointment_list' %}">Voir les rendez-vous</a>
+    {% if is_secretary %}
+    <a class="btn-outline-main" href="{% url 'secretary_agenda' %}">Voir l'agenda</a>
+    <a class="btn-outline-main" href="{% url 'secretary_waiting_list' %}">Liste d'attente</a>
+    <a class="btn btn-main" href="{% url 'patient_create' %}">Créer un patient</a>
+    {% else %}
+    <a class="btn-outline-main" href="{% url 'record_list' %}">Voir les dossiers</a>
+    {% endif %}
+</div>
+
+<div class="panel-card p-4">
+    <form method="get" class="mb-3">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Rechercher par nom, prénom ou téléphone">
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Nom complet</th>
+                    <th>Téléphone</th>
+                    <th>Naissance</th>
+                    <th>Assurance</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>{{ patient.prenom }} {{ patient.nom }}</td>
+                    <td>{{ patient.telephone|default:"-" }}</td>
+                    <td>{{ patient.date_naissance|date:"d/m/Y"|default:"-" }}</td>
+                    <td>{{ patient.assurance|default:"-" }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'patient_detail' patient.id %}">Voir</a>
+                        {% if is_secretary %}
+                        <a class="btn btn-sm btn-main" href="{% url 'patient_update' patient.id %}">Modifier</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Aucun patient trouvé.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

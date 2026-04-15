@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Rendez-vous{% endblock %}
+{% block content %}
+
+<div class="page-title">Liste des rendez-vous</div>
+<div class="page-subtitle">{{ page_subtitle }}</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'patient_list' %}">Voir les patients</a>
+    {% if is_secretary %}
+    <a class="btn-outline-main" href="{% url 'secretary_agenda' %}">Planning</a>
+    <a class="btn-outline-main" href="{% url 'secretary_waiting_list' %}">Liste d'attente</a>
+    <a class="btn-outline-main" href="{% url 'secretary_finance' %}">Caisse légère</a>
+    <a class="btn btn-main" href="{% url 'appointment_create' %}">Ajouter un rendez-vous</a>
+    {% else %}
+    <a class="btn-outline-main" href="{% url 'record_list' %}">Voir les dossiers</a>
+    {% endif %}
+</div>
+
+{% if is_secretary %}
+<div class="toolbar-card mb-4">
+    <div class="toolbar-row">
+        <div class="toolbar-group">
+            <a class="btn {% if filter_key == '' %}btn-main{% else %}btn-outline-main{% endif %}" href="{% url 'appointment_list' %}">Tous</a>
+            <a class="btn {% if filter_key == 'today' %}btn-main{% else %}btn-outline-main{% endif %}" href="{% url 'appointment_list' %}?filter=today">Aujourd'hui</a>
+            <a class="btn {% if filter_key == 'tomorrow' %}btn-main{% else %}btn-outline-main{% endif %}" href="{% url 'appointment_list' %}?filter=tomorrow">Demain</a>
+            <a class="btn {% if filter_key == 'week' %}btn-main{% else %}btn-outline-main{% endif %}" href="{% url 'appointment_list' %}?filter=week">Semaine</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="panel-card p-4">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Statut</th>
+                    <th>Motif</th>
+                    <th>Note médecin</th>
+                    {% if is_secretary %}<th class="text-end">Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in appointments %}
+                <tr>
+                    <td>
+                        {% if item.patient %}
+                            <a href="{% url 'patient_detail' item.patient.id %}" style="color:#0d2344;font-weight:700;text-decoration:none;">
+                                {{ item.patient.prenom }} {{ item.patient.nom }}
+                            </a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ item.date_rdv|date:"d/m/Y" }}</td>
+                    <td>{{ item.heure|time:"H:i"|default:"-" }}</td>
+                    <td>{{ item.statut|default:"-" }}</td>
+                    <td>{{ item.motif|default:"-" }}</td>
+                    <td>{{ item.note_medecin|default:"-"|truncatechars:60 }}</td>
+                    {% if is_secretary %}
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'appointment_update' item.id %}">Modifier</a>
+                        <form method="post" action="{% url 'appointment_delete' item.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-main" onclick="return confirm('Annuler ce rendez-vous ?');" type="submit">Annuler</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if is_secretary %}7{% else %}6{% endif %}">Aucun rendez-vous trouvé.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

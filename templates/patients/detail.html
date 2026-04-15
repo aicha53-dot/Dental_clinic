@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Dossier patient{% endblock %}
+{% block content %}
+
+<div class="page-title">Fiche patient</div>
+<div class="page-subtitle">
+    {% if is_secretary %}
+    Vue administrative du patient pour l'accueil, les rendez-vous et les informations de contact.
+    {% else %}
+    Vue patient unifiée pour le suivi médical, les consultations, les ordonnances et les documents.
+    {% endif %}
+</div>
+
+<div class="page-actions">
+    <a class="btn-outline-main" href="{% url 'patient_list' %}">Retour à la liste</a>
+    <a class="btn-outline-main" href="{% url 'appointment_list' %}">Voir les rendez-vous</a>
+    {% if is_secretary %}
+    <a class="btn-outline-main" href="{% url 'appointment_create' %}?patient_id={{ patient.id }}">Programmer un RDV</a>
+    <a class="btn btn-main" href="{% url 'patient_update' patient.id %}">Modifier la fiche</a>
+    {% else %}
+    <a class="btn-outline-main" href="{% url 'record_list' %}">Voir les dossiers</a>
+    <a class="btn-outline-main" href="{% url 'consultation_list' %}">Voir les consultations</a>
+    <a class="btn-outline-main" href="{% url 'prescription_list' %}">Voir les prescriptions</a>
+    <a class="btn-outline-main" href="{% url 'certificat_list' %}">Voir les certificats</a>
+    <a class="btn btn-main" href="{% url 'consultation_create' patient.id %}">Nouvelle consultation</a>
+    <a class="btn btn-outline-main" href="{% url 'antecedent_create' patient.id %}">Ajouter un antécédent</a>
+    {% endif %}
+</div>
+
+<div class="panel-card p-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="stat-label">Patient</div>
+            <div class="stat-value" style="font-size:1.5rem;">{{ patient.prenom }} {{ patient.nom }}</div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-label">Téléphone</div>
+            <div>{{ patient.telephone|default:"-" }}</div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-label">Naissance</div>
+            <div>{{ patient.date_naissance|date:"d/m/Y"|default:"-" }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-label">Sexe</div>
+            <div>{{ patient.sexe|default:"-" }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-label">Assurance</div>
+            <div>{{ patient.assurance|default:"-" }}</div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-label">État civil</div>
+            <div>{{ patient.etat_civil|default:"-" }}</div>
+        </div>
+        <div class="col-md-6">
+            <div class="stat-label">Numéro d'affiliation</div>
+            <div>{{ patient.num_affiliation|default:"-" }}</div>
+        </div>
+        <div class="col-md-6">
+            <div class="stat-label">Adresse</div>
+            <div>{{ patient.adresse|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="panel-card p-4 h-100">
+            <h4 style="color:#0d2344;font-weight:900;">Rendez-vous</h4>
+            <ul class="list-group list-group-flush mt-3">
+                {% for item in appointments %}
+                <li class="list-group-item px-0">
+                    <strong>{{ item.date_rdv|date:"d/m/Y" }}</strong>{% if item.heure %} à {{ item.heure|time:"H:i" }}{% endif %}
+                    <br>
+                    <span>{{ item.statut|default:"-" }}</span>
+                    <br>
+                    <small>{{ item.motif|default:"Sans motif" }}</small>
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0">Aucun rendez-vous.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="panel-card p-4 h-100">
+            {% if is_secretary %}
+            <h4 style="color:#0d2344;font-weight:900;">Préparation administrative</h4>
+            <ul class="list-group list-group-flush mt-3">
+                <li class="list-group-item px-0">Assurance : {{ patient.assurance|default:"-" }}</li>
+                <li class="list-group-item px-0">Affiliation : {{ patient.num_affiliation|default:"-" }}</li>
+                <li class="list-group-item px-0">État civil : {{ patient.etat_civil|default:"-" }}</li>
+                <li class="list-group-item px-0">Adresse : {{ patient.adresse|default:"-" }}</li>
+            </ul>
+            {% else %}
+            <h4 style="color:#0d2344;font-weight:900;">Antécédents</h4>
+            <div class="data-list mt-3">
+                {% for item in doctor_antecedents %}
+                <div class="data-item">
+                    <strong>{{ item.nom|default:"-" }}</strong>
+                    <div class="small-note">{{ item.categorie|default:"-" }} • Risque {{ item.niveau_de_risque|default:"-" }}</div>
+                    <div class="small-note">{{ item.description|default:"-" }}</div>
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'antecedent_edit' item.id %}">Modifier</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="data-item">Aucun antécédent.</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not is_secretary %}
+<div class="row g-4 mt-1">
+    <div class="col-xl-6">
+        <div class="panel-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0" style="color:#0d2344;font-weight:900;">Consultations</h4>
+                <a class="btn btn-sm btn-main" href="{% url 'consultation_create' patient.id %}">Ajouter</a>
+            </div>
+            <div class="data-list">
+                {% for item in doctor_consultations %}
+                <div class="data-item">
+                    <strong>{{ item.date_consultation|date:"d/m/Y H:i" }}</strong>
+                    <div class="small-note">{{ item.statut|default:"-" }}</div>
+                    <div>{{ item.observation_medecin|default:"-"|truncatechars:140 }}</div>
+                    <div class="toolbar-group mt-2">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'consultation_edit' item.id %}">Modifier</a>
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'intervention_create' item.id %}">Ajouter un acte</a>
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'ordonnance_create' item.id %}">Créer ordonnance</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="data-item">Aucune consultation.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="panel-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0" style="color:#0d2344;font-weight:900;">Interventions / actes</h4>
+            </div>
+            <div class="data-list">
+                {% for item in doctor_interventions %}
+                <div class="data-item">
+                    <strong>{{ item.acte.libelle|default:"Acte non renseigné" }}</strong>
+                    <div class="small-note">Consultation #{{ item.consultation_id }}</div>
+                    <div class="small-note">Prix patient : {{ item.prix_patient|default:"-" }} • Dent : {{ item.num_dent|default:"-" }}</div>
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'intervention_edit' item.id %}">Modifier</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="data-item">Aucune intervention enregistrée.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-4">
+        <div class="panel-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0" style="color:#0d2344;font-weight:900;">Ordonnances</h4>
+            </div>
+            <div class="data-list">
+                {% for item in doctor_ordonnances %}
+                <div class="data-item">
+                    <strong>Ordonnance #{{ item.id }}</strong>
+                    <div class="small-note">{{ item.date_ordo|date:"d/m/Y" }}</div>
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'ordonnance_edit' item.id %}">Modifier</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="data-item">Aucune ordonnance.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="panel-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0" style="color:#0d2344;font-weight:900;">Certificats</h4>
+                {% if doctor_dossier %}
+                <a class="btn btn-sm btn-main" href="{% url 'certificat_create' doctor_dossier.id %}">Ajouter</a>
+                {% endif %}
+            </div>
+            <div class="data-list">
+                {% for item in doctor_certificats %}
+                <div class="data-item">
+                    <strong>Certificat #{{ item.id }}</strong>
+                    <div class="small-note">{{ item.date_debut|date:"d/m/Y"|default:"-" }} → {{ item.date_fin|date:"d/m/Y"|default:"-" }}</div>
+                    <div class="small-note">Durée : {{ item.duree|default:"-" }} jour(s)</div>
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'certificat_edit' item.id %}">Modifier</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="data-item">Aucun certificat.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="panel-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0" style="color:#0d2344;font-weight:900;">Documents médicaux</h4>
+                {% if doctor_dossier %}
+                <a class="btn btn-sm btn-main" href="{% url 'document_create' doctor_dossier.id %}">Ajouter</a>
+                {% endif %}
+            </div>
+            <div class="data-list">
+                {% for item in doctor_documents %}
+                <div class="data-item">
+                    <strong>{{ item.titre|default:"Document" }}</strong>
+                    <div class="small-note">{{ item.type_document|default:"-" }} • {{ item.date_document|date:"d/m/Y H:i"|default:"-" }}</div>
+                    <div class="small-note">{{ item.chemin_fichier }}</div>
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-main" href="{% url 'document_edit' item.id %}">Modifier</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="data-item">Aucun document médical.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if doctor_finance %}
+<div class="panel-card p-4 mt-4">
+    <h4 class="mb-3" style="color:#0d2344;font-weight:900;">Situation financière</h4>
+    <div class="metric-grid">
+        <div class="metric-box">
+            <div class="stat-label">Total des actes</div>
+            <div>{{ doctor_finance.total_des_actes|default:"-" }}</div>
+        </div>
+        <div class="metric-box">
+            <div class="stat-label">Total payé</div>
+            <div>{{ doctor_finance.total_paye|default:"-" }}</div>
+        </div>
+        <div class="metric-box">
+            <div class="stat-label">Crédit</div>
+            <div>{{ doctor_finance.credit|default:"-" }}</div>
+        </div>
+        <div class="metric-box">
+            <div class="stat-label">Statut</div>
+            <div>{{ doctor_finance.statut|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if is_secretary %}
+<div class="mt-4">
+    <form method="post" action="{% url 'patient_delete' patient.id %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-main" onclick="return confirm('Supprimer ce patient ?');" type="submit">Supprimer le patient</button>
+    </form>
+</div>
+{% endif %}
+
+{% endblock %}
