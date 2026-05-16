@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from legacy_app.models import (
@@ -57,6 +58,11 @@ def create_log(request, action, entity, description, user=None):
 
 def sync_staff_role(user, role, cleaned_data, actor_label):
     role_name = (role.libelle or "").upper()
+    if role_name == "DOCTOR":
+        role_name = "MEDECIN"
+    elif role_name == "SECRETARY":
+        role_name = "SECRETAIRE"
+
     if role_name not in {"MEDECIN", "SECRETAIRE"}:
         return
 
@@ -138,6 +144,10 @@ def save_legacy_user(form, request, user=None):
 def admin_role_counts():
     return {
         "admin": Utilisateur.objects.filter(role__libelle__iexact="ADMIN").count(),
-        "doctor": Utilisateur.objects.filter(role__libelle__iexact="MEDECIN").count(),
-        "secretary": Utilisateur.objects.filter(role__libelle__iexact="SECRETAIRE").count(),
+        "doctor": Utilisateur.objects.filter(
+            Q(role__libelle__iexact="MEDECIN") | Q(role__libelle__iexact="DOCTOR")
+        ).count(),
+        "secretary": Utilisateur.objects.filter(
+            Q(role__libelle__iexact="SECRETAIRE") | Q(role__libelle__iexact="SECRETARY")
+        ).count(),
     }

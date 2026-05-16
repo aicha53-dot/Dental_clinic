@@ -101,6 +101,15 @@ def home(request):
             {"label": "Dossiers", "value": records_count},
             {"label": "Consultations", "value": doctor_consultations.count() or Consultation.objects.count()},
         ]
+    elif role == "patient":
+        dashboard_title = "Dashboard Patient"
+        stats_cards = [
+            {"label": "Mes rendez-vous", "value": 0},
+            {"label": "Mes dossiers", "value": 0},
+            {"label": "Mes consultations", "value": 0},
+            {"label": "Notifications", "value": Notification.objects.filter(utilisateur_id=request.session.get("legacy_user_id")).count()},
+        ]
+        recent_appointments = Rdv.objects.none()
     else:
         dashboard_title = "Dashboard Secrétaire"
         tomorrow = today + timedelta(days=1)

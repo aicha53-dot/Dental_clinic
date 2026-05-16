@@ -6,6 +6,7 @@ class User(AbstractUser):
         ("admin", "Admin"),
         ("doctor", "Médecin"),
         ("secretary", "Secrétaire"),
+        ("patient", "Patient"),
     ]
 
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="secretary")
