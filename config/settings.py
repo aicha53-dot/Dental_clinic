@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -32,7 +34,7 @@ DEBUG = os.getenv("DEBUG", "False").strip().lower() == "true"
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
+    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver,.onrender.com").split(",")
     if host.strip()
 ]
 
@@ -90,20 +92,36 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("MYSQLDATABASE", "railway"),
-        "USER": os.getenv("MYSQLUSER", "root"),
-        "PASSWORD": os.getenv("MYSQLPASSWORD", ""),
-        "HOST": os.getenv("MYSQLHOST", "127.0.0.1"),
-        "PORT": os.getenv("MYSQLPORT", "3306"),
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
-        "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "60")),
+if env("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(
+            conn_max_age=int(env("DB_CONN_MAX_AGE", "60")),
+            ssl_require=not DEBUG,
+        )
     }
-}
+elif env("MYSQLHOST") or env("MYSQLDATABASE") or env("MYSQLUSER"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": os.getenv("MYSQLDATABASE", "railway"),
+            "USER": os.getenv("MYSQLUSER", "root"),
+            "PASSWORD": os.getenv("MYSQLPASSWORD", ""),
+            "HOST": os.getenv("MYSQLHOST", "127.0.0.1"),
+            "PORT": os.getenv("MYSQLPORT", "3306"),
+            "OPTIONS": {
+                "charset": "utf8mb4",
+            },
+            "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "60")),
+        }
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "60")),
+        }
+    }
 
 
 AUTH_PASSWORD_VALIDATORS = [
